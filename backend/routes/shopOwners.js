@@ -1,5 +1,6 @@
 import express from 'express';
 import ShopOwner from '../models/ShopOwner.js';
+import Transaction from '../models/Transaction.js'; // Add this import
 
 const router = express.Router();
 
@@ -28,11 +29,16 @@ router.post('/', async (req, res) => {
   }
 });
 
-// DELETE a shop owner
+// DELETE a shop owner with cascading delete of transactions
 router.delete('/:id', async (req, res) => {
   try {
+    // First delete all transactions for this shop owner
+    await Transaction.deleteMany({ shopOwnerId: req.params.id });
+    
+    // Then delete the shop owner
     await ShopOwner.findByIdAndDelete(req.params.id);
-    res.json({ message: 'Shop owner deleted' });
+    
+    res.json({ message: 'Shop owner and all related transactions deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
