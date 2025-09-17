@@ -1,28 +1,39 @@
-import express from "express";
-import dotenv from "dotenv";
-import cors from "cors";
-import connectDB from "./config/db.js";
-import customerRoutes from "./routes/customerRoutes.js";
-import statsRoutes from "./routes/statsRoutes.js";
-
+import express from 'express';
+import mongoose from 'mongoose';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import shopOwnerRoutes from './routes/shopOwners.js';
+import transactionRoutes from './routes/transactions.js';
+import reportRoutes from './routes/report.js';
 
 dotenv.config();
+
 const app = express();
+const PORT = process.env.PORT || 5000;
+
+// Middleware
 app.use(cors());
 app.use(express.json());
 
+// Routes
+app.use('/api/shopowners', shopOwnerRoutes);
+app.use('/api/transactions', transactionRoutes);
+app.use('/api/report', reportRoutes);
 
-// connect to MongoDB
-connectDB();
+// MongoDB Connection
+mongoose.connect(process.env.MONGODB_URI, {
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+})
+.then(() => console.log('MongoDB connected successfully'))
+.catch((error) => console.error('MongoDB connection error:', error));
 
+// Basic route
+app.get('/', (req, res) => {
+  res.json({ message: 'Welcome to AyoubApp API' });
+});
 
-// routes
-app.use("/api/customers", customerRoutes); // customer CRUD + transactions
-app.use("/api", statsRoutes); // stats endpoints (e.g. /api/customers/stats/all)
-
-
-app.get("/", (req, res) => res.send("Bread Manager API is running"));
-
-
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+// Start server
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});
